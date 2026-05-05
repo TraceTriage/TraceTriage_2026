@@ -1,0 +1,199 @@
+{
+  "@context": {
+    "@language": "en",
+    "sc": "https://schema.org/",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "prov": "http://www.w3.org/ns/prov#"
+  },
+  "@type": "sc:Dataset",
+  "name": "TraceTriage",
+  "alternateName": "TraceTriage EDA Flow Triage Dataset",
+  "description": "TraceTriage is a sanitized EDA flow triage dataset for early stop/continue prediction and evaluation over OpenROAD-based runs. The artifact contains 10 platform/design datasets, strict Track-1 manifests and splits, materialized sanitized logs, materialized sanitized reports, verification scripts, reviewer-safe smoke workflows, and optional baseline/Qwen/LLM API experiment scripts.",
+  "url": "TODO: reviewer-accessible hosted dataset URL",
+  "sameAs": "TODO: DOI or persistent landing page URL, if available",
+  "license": "TODO: SPDX license URL, for example https://spdx.org/licenses/CC-BY-4.0.html",
+  "version": "2026.05.05",
+  "datePublished": "2026-05-05",
+  "keywords": [
+    "EDA",
+    "OpenROAD",
+    "flow triage",
+    "early stopping",
+    "physical design",
+    "machine learning",
+    "language models",
+    "benchmark"
+  ],
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "creator": [
+    {
+      "@type": "sc:Person",
+      "name": "TODO: blinded or public author name according to submission phase"
+    }
+  ],
+  "publisher": {
+    "@type": "sc:Organization",
+    "name": "TODO: hosting organization or institution"
+  },
+  "citation": "TODO: paper citation or OpenReview URL",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "tracetriage_artifact_archive",
+      "name": "TraceTriage artifact archive",
+      "description": "Complete TraceTriage submission artifact containing data, logs, reports, metadata, verification scripts, workflows, and experiment scripts.",
+      "contentUrl": "TODO: direct download URL for the hosted artifact or archive",
+      "encodingFormat": "application/octet-stream",
+      "sha256": "TODO: archive sha256 after final upload"
+    },
+    {
+      "@type": "cr:FileSet",
+      "@id": "track1_manifests",
+      "name": "Track-1 strict manifests",
+      "containedIn": {
+        "@id": "tracetriage_artifact_archive"
+      },
+      "includes": "release_package_full/data/*/track1_strict/track1_prefix_manifest.csv",
+      "encodingFormat": "text/csv"
+    },
+    {
+      "@type": "cr:FileSet",
+      "@id": "track1_splits",
+      "name": "Track-1 strict train/validation/test splits",
+      "containedIn": {
+        "@id": "tracetriage_artifact_archive"
+      },
+      "includes": "release_package_full/data/*/track1_strict/splits/*.csv",
+      "encodingFormat": "text/csv"
+    },
+    {
+      "@type": "cr:FileSet",
+      "@id": "openroad_logs",
+      "name": "Sanitized OpenROAD logs",
+      "containedIn": {
+        "@id": "tracetriage_artifact_archive"
+      },
+      "includes": "release_package_full/logs/openroad/**/*",
+      "encodingFormat": "text/plain"
+    },
+    {
+      "@type": "cr:FileSet",
+      "@id": "openroad_reports",
+      "name": "Sanitized OpenROAD reports",
+      "containedIn": {
+        "@id": "tracetriage_artifact_archive"
+      },
+      "includes": "release_package_full/reports/openroad/**/*",
+      "encodingFormat": "text/plain"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "track1_prefix_records",
+      "name": "Track-1 prefix-level triage records",
+      "description": "Rows describing prefix-level EDA flow states, package-relative log references, metrics, configuration values, final outcomes, and strict train/validation/test split labels.",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "prefix_id",
+          "name": "prefix_id",
+          "dataType": "sc:Text",
+          "description": "Unique prefix-level example identifier.",
+          "source": {
+            "fileSet": {
+              "@id": "track1_manifests"
+            },
+            "extract": {
+              "column": "prefix_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "platform",
+          "name": "platform",
+          "dataType": "sc:Text",
+          "description": "EDA technology/platform family, such as asap7 or sky130hd.",
+          "source": {
+            "fileSet": {
+              "@id": "track1_manifests"
+            },
+            "extract": {
+              "column": "platform"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "design",
+          "name": "design",
+          "dataType": "sc:Text",
+          "description": "Benchmark design name.",
+          "source": {
+            "fileSet": {
+              "@id": "track1_manifests"
+            },
+            "extract": {
+              "column": "design"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "prefix_log_path",
+          "name": "prefix_log_path",
+          "dataType": "sc:Text",
+          "description": "Package-relative path to the materialized sanitized prefix log.",
+          "source": {
+            "fileSet": {
+              "@id": "track1_manifests"
+            },
+            "extract": {
+              "column": "prefix_log_path"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "strict_success",
+          "name": "strict_success",
+          "dataType": "sc:Boolean",
+          "description": "Primary strict success label for Track-1 experiments.",
+          "source": {
+            "fileSet": {
+              "@id": "track1_manifests"
+            },
+            "extract": {
+              "column": "strict_success"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "split",
+          "name": "split",
+          "dataType": "sc:Text",
+          "description": "Train, validation, or test split label.",
+          "source": {
+            "fileSet": {
+              "@id": "track1_manifests"
+            },
+            "extract": {
+              "column": "split"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "rai:dataLimitations": "TraceTriage is designed for OpenROAD-based EDA flow triage and stop/continue prediction. It is limited to the packaged platform/design pairs and should not be treated as a universal representation of all EDA tools, process technologies, design styles, or commercial physical design flows. It is not recommended for signoff-quality decisions or commercial tapeout decisions without additional validation.",
+  "rai:dataBiases": "Potential biases include design selection bias, platform selection bias, OpenROAD toolchain bias, configuration sweep bias, and label bias from the strict success/actionability criteria. Models trained on the dataset may overfit to the included designs, platforms, and log/report conventions.",
+  "rai:personalSensitiveInformation": "The dataset is not intended to contain personal, demographic, health, political, religious, or socioeconomic information. It contains EDA logs, reports, configuration values, derived metrics, and labels. Private paths are removed or blanked, log references are package-relative, and API metadata fields are redacted.",
+  "rai:dataUseCases": "Intended use cases include benchmarking EDA flow triage, early stopping, supervised baseline evaluation, local language model evaluation, API-based LLM triage evaluation with user-supplied credentials, and cross-design/cross-platform generalization studies. The dataset does not establish validity for signoff replacement, commercial tapeout decisions, or demographic fairness evaluation.",
+  "rai:dataSocialImpact": "Potential benefits include reducing wasted compute in EDA exploration and improving reproducible evaluation of ML-assisted physical design workflows. Potential risks include brittle models and incorrect stop/continue predictions. Mitigations include reporting cross-design and cross-platform results and treating predictions as decision support rather than signoff authority.",
+  "rai:hasSyntheticData": false,
+  "prov:wasDerivedFrom": "TODO: upstream benchmark/design/tool references and licenses",
+  "prov:wasGeneratedBy": "EDA runs were collected from OpenROAD flow executions over the included design/platform pairs. Prefix-level examples were generated from run logs and flow checkpoints. Labels were derived from final flow status and strict success/actionability criteria. Split files were rebuilt from the manifest split column. Private paths were removed or blanked, and referenced logs and reports were materialized inside the package."
+}

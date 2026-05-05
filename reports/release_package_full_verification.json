@@ -1,0 +1,66 @@
+{
+  "package_root": "release_package_full",
+  "dataset_count": 10,
+  "split_counts_from_manifest": {
+    "train": 64931,
+    "val": 8081,
+    "test": 8029
+  },
+  "total_rows": 81041,
+  "per_dataset_split_counts": {
+    "asap7_aes_cipher_top": {
+      "train": 6749,
+      "val": 814,
+      "test": 863
+    },
+    "asap7_gcd": {
+      "train": 7029,
+      "val": 862,
+      "test": 979
+    },
+    "asap7_ibex_core": {
+      "train": 6610,
+      "val": 836,
+      "test": 833
+    },
+    "asap7_jpeg_encoder": {
+      "train": 6124,
+      "val": 764,
+      "test": 735
+    },
+    "asap7_picorv32": {
+      "train": 6650,
+      "val": 890,
+      "test": 788
+    },
+    "sky130hd_aes_cipher_top": {
+      "train": 4978,
+      "val": 676,
+      "test": 576
+    },
+    "sky130hd_gcd": {
+      "train": 5617,
+      "val": 587,
+      "test": 685
+    },
+    "sky130hd_ibex_core": {
+      "train": 4931,
+      "val": 602,
+      "test": 594
+    },
+    "sky130hd_jpeg_encoder": {
+      "train": 5765,
+      "val": 750,
+      "test": 752
+    },
+    "sky130hd_picorv32": {
+      "train": 10478,
+      "val": 1300,
+      "test": 1224
+    }
+  },
+  "aggregate_digest_manifest_and_splits_sha256_of_file_sha256": "232e8443d9c694f8916595c895aa80685a2ccf4c7e511231ddd984430a79efe2",
+  "aggregate_digest_manifest_and_splits_sha256_raw_concat": "6918757946b51ef0eaa9ea1b4a7d191611c8a079e2e5465f1dfb55bf48bad5b0",
+  "issues_count": 0,
+  "issues": []
+}

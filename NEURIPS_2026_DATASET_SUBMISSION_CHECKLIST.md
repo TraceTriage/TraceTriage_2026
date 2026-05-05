@@ -1,0 +1,217 @@
+# NeurIPS 2026 Dataset Submission Checklist
+
+This checklist is for submitting the TraceTriage dataset artifact to the
+NeurIPS 2026 Evaluations & Datasets track.
+
+## Current Local Artifact
+
+Submission artifact directory:
+
+```text
+tracetriage_artifact_2026/
+```
+
+Primary dataset payload:
+
+```text
+release_package_full/
+```
+
+Reviewer workflow:
+
+```text
+submitready_workflows/
+```
+
+Detailed package guide:
+
+```text
+SUBMISSION_PACKAGE_GUIDE.md
+```
+
+## Verified Local Status
+
+The current full package verification report is:
+
+```text
+reports/release_package_full_verification.json
+```
+
+Verified values:
+
+```text
+dataset_count = 10
+total_rows = 81041
+train = 64931
+val = 8081
+test = 8029
+issues_count = 0
+```
+
+Approximate local size:
+
+```text
+tracetriage_artifact_2026 = 117G
+release_package_full/data = 118M
+release_package_full/logs = 3.6G
+release_package_full/reports = 111G
+```
+
+File count inside `release_package_full`:
+
+```text
+328804 files
+```
+
+## NeurIPS Requirements To Satisfy
+
+NeurIPS 2026 requires dataset submissions to provide:
+
+```text
+1. A dataset URL accessible to reviewers.
+2. A validated Croissant metadata file.
+3. Core Croissant metadata.
+4. Minimal Responsible AI metadata in Croissant.
+5. Public availability by the camera-ready deadline if accepted.
+```
+
+## Recommended Hosting Choice
+
+Because this artifact is about 117G and has many files, recommended options
+are:
+
+```text
+Preferred: Hugging Face Dataset repository
+Alternative: Harvard Dataverse
+Alternative: Kaggle dataset
+```
+
+Reasons:
+
+```text
+Hugging Face supports public datasets up to 300GB and generated Croissant metadata.
+Harvard Dataverse supports larger total datasets but has per-file constraints.
+Kaggle supports datasets up to 200GB, which is enough for this artifact.
+```
+
+If using Hugging Face, upload as a dataset repository and include:
+
+```text
+README.md
+SUBMISSION_PACKAGE_GUIDE.md
+NEURIPS_2026_DATASET_SUBMISSION_CHECKLIST.md
+metadata/
+release_package_full/
+submitready_workflows/
+scripts/
+requirements.txt
+reports/release_package_full_verification.json
+```
+
+If upload performance is poor because of many report files, package
+`release_package_full/reports/` into split archives while preserving a clear
+manifest. If doing so, update Croissant `distribution` and the README before
+submission.
+
+## Harvard Dataverse Upload Helper
+
+Package-local helper scripts are available:
+
+```text
+scripts/dataverse/package_for_dataverse.sh
+scripts/dataverse/upload_to_dataverse.sh
+scripts/dataverse/README.md
+```
+
+The packaging script creates Dataverse-friendly archives under
+`dataverse_upload/`, with split files below the 2.5GB per-file limit:
+
+```bash
+bash scripts/dataverse/package_for_dataverse.sh
+```
+
+The upload script expects a draft Dataverse dataset and a local API token:
+
+```bash
+export DATAVERSE_API_TOKEN="<token>"
+export DATASET_PID="doi:TODO"
+bash scripts/dataverse/upload_to_dataverse.sh
+```
+
+Do not commit or upload your API token. Keep the Dataverse dataset as draft
+until checksums, metadata, Croissant, and reviewer access are confirmed.
+
+## Required Before OpenReview Submission
+
+Fill these values after selecting the hosting platform:
+
+```text
+DATASET_URL = TODO
+DATASET_DOI = TODO, if available
+LICENSE_URL = TODO
+CONTACT = TODO
+HOSTING_PLATFORM = TODO
+```
+
+Then update:
+
+```text
+metadata/tracetriage_croissant_template.json
+metadata/responsible_ai_metadata.md
+README.md
+SUBMISSION_PACKAGE_GUIDE.md
+```
+
+## Croissant Workflow
+
+1. Upload the dataset artifact to the chosen hosting platform.
+2. Download the platform-generated Croissant file if available.
+3. Merge or copy the Responsible AI fields from:
+
+```text
+metadata/responsible_ai_metadata.md
+```
+
+4. Validate the final Croissant JSON using the NeurIPS-linked Croissant
+   validator.
+5. Upload the validated Croissant file to OpenReview.
+6. Put the reviewer-accessible dataset URL in the OpenReview submission.
+
+## Files Added For Submission Preparation
+
+```text
+metadata/tracetriage_croissant_template.json
+metadata/responsible_ai_metadata.md
+NEURIPS_2026_DATASET_SUBMISSION_CHECKLIST.md
+```
+
+The Croissant file in this package is a local template. It is not final until
+the real hosted dataset URL, license, DOI, and contact fields are filled and
+the file passes the Croissant validator.
+
+## Final Local Sanity Commands
+
+From the artifact root:
+
+```bash
+python3 scripts/verify_release_package.py \
+  --package-root release_package_full \
+  --write-report reports/release_package_full_verification.json \
+  --report-package-root release_package_full
+```
+
+From the workflow directory:
+
+```bash
+cd submitready_workflows
+bash scripts/run_all_submitready.sh --dry-run
+bash scripts/run_all_submitready.sh
+```
+
+Before uploading, scan for old or private names, local paths, or real keys:
+
+```bash
+rg -n 'release candidate|private source|/home/|/nfs/share/home|sk-[A-Za-z0-9]' .
+```
+
+Expected result: no private paths, private source labels, or real keys.
