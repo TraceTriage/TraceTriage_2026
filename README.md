@@ -2,7 +2,7 @@
 
 This repository contains the reviewer-facing code for the TraceTriage dataset
 artifact. Dataset payloads are distributed separately and are selected with
-`PACKAGE_ROOT=/path/to/dataset_package`.
+`PACKAGE_ROOT=/path/to/TraceTriage` or `PACKAGE_ROOT=/path/to/TraceTriage_2026_light`.
 
 
 ## Recommended Kaggle Layout and OpenReview URLs
@@ -29,7 +29,7 @@ https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-light
 The full dataset should restore to a directory with this structure:
 
 ```text
-flowsage_pure_dataset_with_init_rpt_full_logs_reports_20260506/
+TraceTriage/
   data/
   logs/
   reports/
@@ -40,7 +40,7 @@ flowsage_pure_dataset_with_init_rpt_full_logs_reports_20260506/
 The reviewer sample should restore to:
 
 ```text
-flowsage_pure_dataset_with_init_rpt_skyjpeg_logsample_20260506/
+TraceTriage_2026_light/
   data/
   logs/
   reports/
@@ -106,7 +106,7 @@ Point the workflow at the restored full package or reviewer sample with
 `PACKAGE_ROOT`:
 
 ```bash
-export PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_full_logs_reports_20260506
+export PACKAGE_ROOT=/path/to/TraceTriage
 ```
 
 For a Kaggle submission with separate full and sample pages, use the full
@@ -119,7 +119,7 @@ the sample is derived from the full package for reviewer inspection.
 Set `PACKAGE_ROOT` to the restored dataset package:
 
 ```bash
-export PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_skyjpeg_logsample_20260506
+export PACKAGE_ROOT=/path/to/TraceTriage_2026_light
 ```
 
 Verify the dataset and run the standard-library smoke baseline:
@@ -177,7 +177,7 @@ RUN_LLM_API=1 PROVIDER_KEY="<provider_key>" bash scripts/run_all_submitready.sh
 For the full log/report package, use the same commands with:
 
 ```bash
-export PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_full_logs_reports_20260506
+export PACKAGE_ROOT=/path/to/TraceTriage
 ```
 
 The LLM API wrapper remains conservative by default and still targets

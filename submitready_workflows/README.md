@@ -17,9 +17,9 @@ Set `PACKAGE_ROOT` to the restored Kaggle dataset directory that directly
 contains `data/`:
 
 ```bash
-export PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_full_logs_reports_20260506
+export PACKAGE_ROOT=/path/to/TraceTriage
 # or, for the reviewer sample:
-export PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_skyjpeg_logsample_20260506
+export PACKAGE_ROOT=/path/to/TraceTriage_2026_light
 ```
 
 The default workflow works with either package. Add `REQUIRE_MATERIALIZED_LOGS=1`
@@ -37,12 +37,12 @@ only when checking the full package.
 ## Quick Start
 ```bash
 cd submitready_workflows
-PACKAGE_ROOT=/path/to/restored_dataset_package bash scripts/run_all_submitready.sh
+PACKAGE_ROOT=<PACKAGE_ROOT> bash scripts/run_all_submitready.sh
 ```
 
 Dry run:
 ```bash
-PACKAGE_ROOT=/path/to/restored_dataset_package bash scripts/run_all_submitready.sh --dry-run
+PACKAGE_ROOT=<PACKAGE_ROOT> bash scripts/run_all_submitready.sh --dry-run
 ```
 
 The default command should complete with only Python standard-library dependencies.

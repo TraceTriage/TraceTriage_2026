@@ -17,7 +17,7 @@ in OpenReview. This code package contains:
 - submission and packaging documentation
 
 The code assumes that a hosted dataset artifact has been restored and selected
-with `PACKAGE_ROOT=/path/to/dataset_package`. If `data/` exists at the
+with `PACKAGE_ROOT=/path/to/TraceTriage` or `PACKAGE_ROOT=/path/to/TraceTriage_2026_light`. If `data/` exists at the
 repository root, the workflow can also run in-place without setting
 `PACKAGE_ROOT`.
 
@@ -43,8 +43,8 @@ After downloading from Kaggle, set `PACKAGE_ROOT` to the directory that directly
 contains `data/`. The expected package roots are:
 
 ```text
-/path/to/flowsage_pure_dataset_with_init_rpt_full_logs_reports_20260506
-/path/to/flowsage_pure_dataset_with_init_rpt_skyjpeg_logsample_20260506
+/path/to/TraceTriage
+/path/to/TraceTriage_2026_light
 ```
 
 For OpenReview, use the full Kaggle dataset page as `Dataset URL` and the
@@ -59,23 +59,23 @@ Dry run:
 
 ```bash
 cd submitready_workflows
-PACKAGE_ROOT=/path/to/dataset_package bash scripts/run_all_submitready.sh --dry-run
+PACKAGE_ROOT=<PACKAGE_ROOT> bash scripts/run_all_submitready.sh --dry-run
 ```
 
 Verify a restored dataset package:
 
 ```bash
 python3 scripts/verify_release_package.py \
-  --package-root /path/to/dataset_package \
+  --package-root <PACKAGE_ROOT> \
   --write-report reports/release_package_full_verification.json \
-  --report-package-root /path/to/dataset_package
+  --report-package-root <PACKAGE_ROOT>
 ```
 
 Run the reviewer smoke workflow after restoring the dataset package:
 
 ```bash
 cd submitready_workflows
-PACKAGE_ROOT=/path/to/dataset_package bash scripts/run_all_submitready.sh
+PACKAGE_ROOT=<PACKAGE_ROOT> bash scripts/run_all_submitready.sh
 ```
 
 For the compact reviewer sample, `RUN_LLM_API=1` runs a small log-aware API
@@ -85,7 +85,7 @@ experiments use structured CSV fields and do not require raw logs.
 For the full log/report package, use the same code and set:
 
 ```bash
-export PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_full_logs_reports_20260506
+export PACKAGE_ROOT=/path/to/TraceTriage
 ```
 
 No code changes are required when switching between the compact example package

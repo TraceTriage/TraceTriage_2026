@@ -80,7 +80,7 @@ Reviewer-safe verification and smoke baseline:
 
 ```bash
 cd submitready_workflows
-PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_skyjpeg_logsample_20260506 \
+PACKAGE_ROOT=/path/to/TraceTriage_2026_light \
   bash scripts/run_all_submitready.sh
 ```
 
@@ -88,7 +88,7 @@ Full package verification:
 
 ```bash
 cd submitready_workflows
-PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_full_logs_reports_20260506 \
+PACKAGE_ROOT=/path/to/TraceTriage \
   REQUIRE_MATERIALIZED_LOGS=1 \
   bash scripts/run_dataset_pipeline.sh
 ```
@@ -97,9 +97,9 @@ Classical baselines:
 
 ```bash
 cd submitready_workflows
-PACKAGE_ROOT=/path/to/dataset_package BASELINE_MODE=single_xgb bash scripts/run_baselines_pipeline.sh
-PACKAGE_ROOT=/path/to/dataset_package BASELINE_MODE=lodo_xgb bash scripts/run_baselines_pipeline.sh
-PACKAGE_ROOT=/path/to/dataset_package BASELINE_MODE=crossnode_xgb bash scripts/run_baselines_pipeline.sh
+PACKAGE_ROOT=<PACKAGE_ROOT> BASELINE_MODE=single_xgb bash scripts/run_baselines_pipeline.sh
+PACKAGE_ROOT=<PACKAGE_ROOT> BASELINE_MODE=lodo_xgb bash scripts/run_baselines_pipeline.sh
+PACKAGE_ROOT=<PACKAGE_ROOT> BASELINE_MODE=crossnode_xgb bash scripts/run_baselines_pipeline.sh
 ```
 
 Qwen experiments require local model dependencies and reviewer-provided model
@@ -107,14 +107,14 @@ weights/cache:
 
 ```bash
 cd submitready_workflows
-PACKAGE_ROOT=/path/to/dataset_package RUN_QWEN=1 MODE=zeroshot bash scripts/run_all_submitready.sh
+PACKAGE_ROOT=<PACKAGE_ROOT> RUN_QWEN=1 MODE=zeroshot bash scripts/run_all_submitready.sh
 ```
 
 Hosted LLM Prompting requires a provider key:
 
 ```bash
 cd submitready_workflows
-PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_skyjpeg_logsample_20260506 \
+PACKAGE_ROOT=/path/to/TraceTriage_2026_light \
   RUN_LLM_API=1 PROVIDER=openai MODEL="<model>" PROVIDER_KEY="<provider_key>" \
   bash scripts/run_all_submitready.sh
 ```
