@@ -129,6 +129,33 @@ def select_rows_deterministic(rows: List[Dict[str, str]], max_samples: int, seed
     return out
 
 
+def resolve_bundle_path(row: Dict[str, str], path: str) -> str:
+    path = str(path or "").strip()
+    if not path:
+        return ""
+    if os.path.isfile(path):
+        return path
+
+    package_root = str(row.get("__package_root", "")).strip()
+    track1_dir = str(row.get("__track1_dir", "")).strip()
+    cands: List[str] = []
+    if not os.path.isabs(path):
+        if package_root:
+            cands.append(os.path.join(package_root, path))
+        if track1_dir:
+            cands.extend(
+                [
+                    os.path.join(track1_dir, path),
+                    os.path.join(os.path.dirname(track1_dir), path),
+                    os.path.join(os.path.dirname(os.path.dirname(track1_dir)), path),
+                ]
+            )
+    for cand in cands:
+        if os.path.isfile(cand):
+            return cand
+    return path
+
+
 def log_excerpt_for_llm(row: Dict[str, str], enhanced: bool = False, max_chars: int = 1800) -> str:
     excerpt = str(row.get("prefix_log_excerpt", "")).strip()
     if excerpt:
@@ -137,20 +164,9 @@ def log_excerpt_for_llm(row: Dict[str, str], enhanced: bool = False, max_chars: 
     path = str(row.get("prefix_log", "")).strip() or str(row.get("prefix_log_path", "")).strip()
     if not path:
         return ""
+    path = resolve_bundle_path(row, path)
     if not os.path.isfile(path):
-        track1_dir = str(row.get("__track1_dir", "")).strip()
-        # Support portable bundles where CSV stores relative log paths.
-        if track1_dir and not os.path.isabs(path):
-            cands = [
-                os.path.join(track1_dir, path),
-                os.path.join(os.path.dirname(track1_dir), path),
-            ]
-            for cand in cands:
-                if os.path.isfile(cand):
-                    path = cand
-                    break
-        if not os.path.isfile(path):
-            return ""
+        return ""
 
     try:
         with open(path, "r", encoding="utf-8", errors="ignore") as f:
@@ -301,7 +317,7 @@ def build_rationale_retry_prompt(base_prompt: str, min_risk_tags: int, min_evide
 def _default_api_base(provider: str) -> str:
     p = str(provider or "deepseek").strip().lower()
     if p == "openai":
-        return "https://yunwu.ai"
+        return "https://api.openai.com"
     if p == "anthropic":
         return "https://api.anthropic.com/v1/messages"
     return "https://api.deepseek.com"
@@ -930,6 +946,7 @@ def run_api_only(args: argparse.Namespace) -> None:
     sample_rows = select_rows_deterministic(rows, max_samples=args.max_samples, seed=args.seed)
     for r in sample_rows:
         r["__track1_dir"] = args.track1_dir
+        r["__package_root"] = args.package_root
 
     cache_jsonl = os.path.join(args.output_dir, "llm_cache.jsonl")
     request_status_jsonl = os.path.join(args.output_dir, "llm_request_status.jsonl")
@@ -1339,6 +1356,11 @@ def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="API-only LLM runner (no xgboost/sklearn/numpy).")
     ap.add_argument("--track1-dir", required=True)
     ap.add_argument("--output-dir", required=True)
+    ap.add_argument(
+        "--package-root",
+        default="",
+        help="Dataset package root used to resolve relative logs/openroad/... references.",
+    )
     ap.add_argument("--input-csv", default="")
     ap.add_argument("--split", choices=["train", "val", "test"], default="test")
 

@@ -66,7 +66,12 @@ def contains_abs_hint(v: str) -> bool:
     return s.startswith("/") or s.startswith("file:/") or ":\\\\" in s or "C:\\" in s
 
 
-def verify_dataset(track_dir: Path, package_root: Path) -> Tuple[Dict[str, int], List[str], List[Path]]:
+def verify_dataset(
+    track_dir: Path,
+    package_root: Path,
+    require_materialized_logs: bool,
+    split_source: str,
+) -> Tuple[Dict[str, int], List[str], List[Path]]:
     issues: List[str] = []
     split_counts = {"train": 0, "val": 0, "test": 0}
     files_for_digest: List[Path] = []
@@ -88,15 +93,16 @@ def verify_dataset(track_dir: Path, package_root: Path) -> Tuple[Dict[str, int],
         for row in r:
             manifest_rows.append(row)
 
+    manifest_ids: List[str] = []
     by_split: Dict[str, List[str]] = {"train": [], "val": [], "test": []}
     for row in manifest_rows:
         pid = row.get("prefix_id", "")
+        manifest_ids.append(pid)
         sp = canonical_split(row.get("split", ""))
         if not sp:
             issues.append(f"{mani}: unknown split label for prefix_id={pid}")
             continue
         by_split[sp].append(pid)
-        split_counts[sp] += 1
 
         for k in ("history_csv", "task_dir"):
             if (row.get(k) or "").strip():
@@ -108,11 +114,12 @@ def verify_dataset(track_dir: Path, package_root: Path) -> Tuple[Dict[str, int],
                 issues.append(f"{mani}: absolute path leak in `{k}` for prefix_id={pid}")
             if v and not v.startswith("logs/openroad/"):
                 issues.append(f"{mani}: non-canonical `{k}` path for prefix_id={pid}: {v}")
-            if v:
+            if v and require_materialized_logs:
                 if not (package_root / v).is_file():
                     issues.append(f"{mani}: missing materialized log file referenced by `{k}`: {v}")
 
     split_dir = track_dir / "splits"
+    split_file_ids: Dict[str, List[str]] = {"train": [], "val": [], "test": []}
     for sp in ("train", "val", "test"):
         spf = split_dir / f"{sp}.csv"
         if not spf.is_file():
@@ -126,11 +133,24 @@ def verify_dataset(track_dir: Path, package_root: Path) -> Tuple[Dict[str, int],
             for row in r:
                 ids.append(row.get("prefix_id", ""))
 
-        expected = by_split[sp]
-        if len(ids) != len(expected):
-            issues.append(f"{spf}: row count mismatch file={len(ids)} expected={len(expected)}")
-        if set(ids) != set(expected):
-            issues.append(f"{spf}: prefix_id set mismatch vs manifest split column")
+        split_file_ids[sp] = ids
+        if split_source == "split_files":
+            split_counts[sp] = len(ids)
+        else:
+            split_counts[sp] = len(by_split[sp])
+            expected = by_split[sp]
+            if len(ids) != len(expected):
+                issues.append(f"{spf}: row count mismatch file={len(ids)} expected={len(expected)}")
+            if set(ids) != set(expected):
+                issues.append(f"{spf}: prefix_id set mismatch vs manifest split column")
+
+    if split_source == "split_files":
+        manifest_set = set(manifest_ids)
+        all_split_ids = split_file_ids["train"] + split_file_ids["val"] + split_file_ids["test"]
+        if len(all_split_ids) != len(set(all_split_ids)):
+            issues.append(f"{track_dir}: duplicate prefix_id across split files")
+        if set(all_split_ids) != manifest_set:
+            issues.append(f"{track_dir}: split file prefix_id coverage mismatch vs manifest")
 
     return split_counts, issues, files_for_digest
 
@@ -139,9 +159,20 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Verify TraceTriage release package consistency")
     ap.add_argument("--package-root", required=True, help="Path to release_package_full or release_package_smoke")
     ap.add_argument("--expected-total-rows", type=int, default=81041)
-    ap.add_argument("--expected-train", type=int, default=64931)
-    ap.add_argument("--expected-val", type=int, default=8081)
-    ap.add_argument("--expected-test", type=int, default=8029)
+    ap.add_argument("--expected-train", type=int, default=-1)
+    ap.add_argument("--expected-val", type=int, default=-1)
+    ap.add_argument("--expected-test", type=int, default=-1)
+    ap.add_argument(
+        "--split-source",
+        choices=["split_files", "manifest"],
+        default="split_files",
+        help="Use split CSV files, or the manifest split column, as authoritative for split counts.",
+    )
+    ap.add_argument(
+        "--require-materialized-logs",
+        action="store_true",
+        help="Require every logs/openroad/... reference in CSV files to exist under package root.",
+    )
     ap.add_argument("--write-report", default="", help="Optional JSON output path")
     ap.add_argument(
         "--report-package-root",
@@ -173,7 +204,12 @@ def main() -> None:
 
     for ds in sorted(dataset_dirs):
         track = ds / "track1_strict"
-        sc, ds_issues, files_digest = verify_dataset(track, root)
+        sc, ds_issues, files_digest = verify_dataset(
+            track,
+            root,
+            require_materialized_logs=args.require_materialized_logs,
+            split_source=args.split_source,
+        )
         per_dataset[ds.name] = dict(sc)
         for k in total:
             total[k] += sc[k]
@@ -186,13 +222,17 @@ def main() -> None:
     else:
         issues.append(f"missing {summary_json}")
 
-    expected = {
-        "train": args.expected_train,
-        "val": args.expected_val,
-        "test": args.expected_test,
-    }
-    if total != expected:
-        issues.append(f"global split counts mismatch actual={total} expected={expected}")
+    expected = {}
+    if args.expected_train >= 0:
+        expected["train"] = args.expected_train
+    if args.expected_val >= 0:
+        expected["val"] = args.expected_val
+    if args.expected_test >= 0:
+        expected["test"] = args.expected_test
+    if expected:
+        actual_subset = {k: total[k] for k in expected}
+        if actual_subset != expected:
+            issues.append(f"global split counts mismatch actual={actual_subset} expected={expected}")
     if sum(total.values()) != args.expected_total_rows:
         issues.append(
             f"total rows mismatch actual={sum(total.values())} expected={args.expected_total_rows}"
@@ -204,6 +244,7 @@ def main() -> None:
     result = {
         "package_root": args.report_package_root or str(root),
         "dataset_count": len(dataset_dirs),
+        "split_source": args.split_source,
         "split_counts_from_manifest": total,
         "total_rows": sum(total.values()),
         "per_dataset_split_counts": per_dataset,

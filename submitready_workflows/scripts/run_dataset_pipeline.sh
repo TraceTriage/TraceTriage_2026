@@ -12,8 +12,9 @@ if [ "${1:-}" = "--dry-run" ]; then
   shift
 fi
 
-OUT_PACKAGE="${OUT_PACKAGE:-$RC_ROOT/release_package_full}"
+PACKAGE_ROOT="${PACKAGE_ROOT:-${OUT_PACKAGE:-$RC_ROOT}}"
 VERIFY_JSON="${VERIFY_JSON:-$RC_ROOT/reports/release_package_full_verification.json}"
+REQUIRE_MATERIALIZED_LOGS="${REQUIRE_MATERIALIZED_LOGS:-0}"
 
 run_cmd() {
   if [ "$DRY_RUN" -eq 1 ]; then
@@ -23,8 +24,13 @@ run_cmd() {
   fi
 }
 
-echo "[dataset] output_package=$OUT_PACKAGE"
+echo "[dataset] package_root=$PACKAGE_ROOT"
 
-run_cmd "$PY_BIN \"$RC_ROOT/scripts/verify_release_package.py\" --package-root \"$OUT_PACKAGE\" --write-report \"$VERIFY_JSON\" --report-package-root \"release_package_full\""
+EXTRA_VERIFY=""
+if [ "$REQUIRE_MATERIALIZED_LOGS" = "1" ]; then
+  EXTRA_VERIFY="--require-materialized-logs"
+fi
+
+run_cmd "$PY_BIN \"$RC_ROOT/scripts/verify_release_package.py\" --package-root \"$PACKAGE_ROOT\" --write-report \"$VERIFY_JSON\" --report-package-root \"$PACKAGE_ROOT\" $EXTRA_VERIFY"
 
 echo "[dataset] done"

@@ -1,41 +1,156 @@
-# TraceTriage Submission Artifact (2026-05-04)
+# TraceTriage Code Submission
 
-This directory contains the sanitized, double-blind TraceTriage dataset artifact and reviewer-safe smoke workflows.
+This repository contains the reviewer-facing code for the TraceTriage dataset
+artifact. Dataset payloads are distributed separately and are selected with
+`PACKAGE_ROOT=/path/to/dataset_package`.
 
-## What is included
-- `release_package_full/`: full sanitized dataset package (current build size: about `115G`).
-- `release_package_smoke/`: small smoke-test dataset package (`200` rows per dataset; current size about `2.6G`).
+
+## Recommended Kaggle Layout and OpenReview URLs
+
+For a Kaggle-based submission, host the complete dataset and the reviewer sample
+as two Kaggle datasets or as clearly separated folders on Kaggle:
+
+```text
+TraceTriage full dataset        -> OpenReview Dataset URL
+TraceTriage reviewer sample     -> OpenReview Dataset Large URL
+TraceTriage code repository     -> OpenReview Code URL
+```
+
+Current hosted dataset URLs:
+
+```text
+Dataset URL:
+https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-full
+
+Dataset Large URL:
+https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-light
+```
+
+The full dataset should restore to a directory with this structure:
+
+```text
+flowsage_pure_dataset_with_init_rpt_full_logs_reports_20260506/
+  data/
+  logs/
+  reports/
+  checksums/
+  FULL_LOG_REPORT_PACKAGE_README.md
+```
+
+The reviewer sample should restore to:
+
+```text
+flowsage_pure_dataset_with_init_rpt_skyjpeg_logsample_20260506/
+  data/
+  logs/
+  reports/
+  checksums/
+  README.md
+  LOG_REPORT_SAMPLE_README.md
+  SANITIZED_EQUIVALENCE_README.md
+```
+
+If Kaggle flattens the files into a different local directory name, that is OK:
+set `PACKAGE_ROOT` to the directory that directly contains `data/`. For the full
+dataset, use `REQUIRE_MATERIALIZED_LOGS=1` to verify that every CSV log reference
+resolves to a file under `logs/openroad/`. Do not use that option for the
+reviewer sample, because it intentionally materializes only a small log/RPT
+subset.
+
+## Dataset Packages
+
+Two dataset packages are supported:
+
+- Full package: complete sanitized data plus full logs/reports. Use this as the
+  OpenReview `Dataset URL`.
+- Compact reviewer sample: complete sanitized CSV data for all 10 datasets and
+  all train/val/test rows, plus a small `sky130hd_jpeg_encoder` log/RPT sample
+  for log-aware LLM API demonstration. Use this as the OpenReview
+  `Dataset Large URL` sample for datasets larger than 4GB.
+
+The compact package keeps all 81,041 prefix rows and all splits. It does not
+subsample the CSV data. It only omits most raw logs/reports to stay small; the
+included `sky130hd_jpeg_encoder` sample lets reviewers verify that LLM API
+prompts can include real OpenROAD log text.
+
+Baseline and Qwen experiments in the paper use structured CSV fields only. They
+do not use raw logs or RPT files as prompt input.
+
+## What Is Included
+
 - `submitready_workflows/`: reviewer-safe verification and smoke-test entry points.
 - `requirements.txt`: reviewer-safe workflow requirements.
+- `RESULTS_SUMMARY.md`: paper-facing result summary and reproduction commands.
+- `LICENSE`: MIT license for the code package.
 - `scripts/verify_release_package.py`: consistency/privacy verifier.
 - `scripts/experiments/`: reviewer-facing baseline, Qwen, and LLM API experiment scripts.
-- `scripts/sanitize_and_materialize_release.py`: internal sanitization/materialization utility.
-- `scripts/run_sanitize_release_smoke.sh`: internal smoke package rebuild helper.
-- `scripts/run_sanitize_release_full.sh`: internal full package rebuild helper.
-- `reports/release_package_full_verification.json`: latest full-package verification report.
 
-## Reviewer-safe commands
-The default reviewer workflow verifies the existing package and runs a small standard-library smoke baseline. It does not rebuild the package, access private source directories, call external APIs, or require GPU/model weights.
+## Restored Dataset Layout
+
+After downloading from Kaggle or another hosting platform, keep each dataset
+package as a directory with this layout:
+
+```text
+<dataset-package>/
+  data/
+    <platform_design>/track1_strict/track1_prefix_manifest.csv
+    <platform_design>/track1_strict/splits/{train,val,test}.csv
+    summary_all.json
+  logs/openroad/
+  reports/openroad/
+  checksums/
+```
+
+The code does not require the dataset package to live inside this repository.
+Point the workflow at the restored full package or reviewer sample with
+`PACKAGE_ROOT`:
+
+```bash
+export PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_full_logs_reports_20260506
+```
+
+For a Kaggle submission with separate full and sample pages, use the full
+package page as `Dataset URL` and the compact sample page as
+`Dataset Large URL`. Both pages should mention the other URL and explain that
+the sample is derived from the full package for reviewer inspection.
+
+## Reviewer-Safe Commands
+
+Set `PACKAGE_ROOT` to the restored dataset package:
+
+```bash
+export PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_skyjpeg_logsample_20260506
+```
+
+Verify the dataset and run the standard-library smoke baseline:
 
 ```bash
 cd submitready_workflows
 bash scripts/run_all_submitready.sh
 ```
 
-Dry run:
+Inspect commands without executing them:
+
 ```bash
+cd submitready_workflows
 bash scripts/run_all_submitready.sh --dry-run
 ```
 
-Verify an existing package:
+Verify only:
+
 ```bash
 python3 scripts/verify_release_package.py \
-  --package-root release_package_full \
+  --package-root "$PACKAGE_ROOT" \
   --write-report reports/release_package_full_verification.json \
-  --report-package-root release_package_full
+  --report-package-root "$PACKAGE_ROOT"
 ```
 
-Run optional full XGB baselines from this submission artifact:
+If you are validating a package that should materialize every referenced log
+file, add `--require-materialized-logs`. Do not use that option for the compact
+example package, which intentionally materializes only a small log/RPT sample.
+
+Run optional XGB baselines:
+
 ```bash
 cd submitready_workflows
 BASELINE_MODE=single_xgb bash scripts/run_baselines_pipeline.sh
@@ -43,17 +158,42 @@ BASELINE_MODE=lodo_xgb bash scripts/run_baselines_pipeline.sh
 BASELINE_MODE=crossnode_xgb bash scripts/run_baselines_pipeline.sh
 ```
 
-Run optional Qwen experiments from this submission artifact:
+Run optional Qwen experiments. Qwen requires local model dependencies and model
+weights/cache:
+
 ```bash
 cd submitready_workflows
 RUN_QWEN=1 MODE=zeroshot bash scripts/run_all_submitready.sh
 ```
 
-Run optional LLM API experiments from this submission artifact:
+Run the log-aware LLM API example on the compact `sky130hd_jpeg_encoder` log
+sample. This calls an external provider and defaults to `MAX_SAMPLES=5`.
+
 ```bash
 cd submitready_workflows
-RUN_LLM_API=1 PROVIDER_KEY="<provider_key>" MAX_SAMPLES=10 bash scripts/run_all_submitready.sh
+RUN_LLM_API=1 PROVIDER_KEY="<provider_key>" bash scripts/run_all_submitready.sh
 ```
+
+For the full log/report package, use the same commands with:
+
+```bash
+export PACKAGE_ROOT=/path/to/flowsage_pure_dataset_with_init_rpt_full_logs_reports_20260506
+```
+
+The LLM API wrapper remains conservative by default and still targets
+`sky130hd_jpeg_encoder` with a small sample count. To run over more datasets,
+override `DATASET_GLOB`, `MAX_SAMPLES`, and API settings explicitly.
+
+## Results And Code Completeness
+
+See `RESULTS_SUMMARY.md` for the main results table, supplementary baseline
+table, Hosted LLM Prompting summary, reproduction commands, and pretrained
+model/checkpoint policy.
+
+The default reviewer path uses only the Python standard library. Optional full
+classical baselines require `scikit-learn`, `xgboost`, and `numpy`. Optional
+Qwen experiments require `torch`, `transformers`, `datasets`, `accelerate`, and
+`peft`, plus reviewer-provided model weights/cache.
 
 ## NeurIPS 2026 dataset submission
 Submission helper files are included for the NeurIPS 2026 Evaluations & Datasets dataset-hosting workflow:
@@ -64,30 +204,20 @@ Submission helper files are included for the NeurIPS 2026 Evaluations & Datasets
 
 The Croissant file in this local package is a template. After uploading the artifact to the chosen hosting platform, fill the real URL/license/contact fields and validate the final Croissant JSON before submitting it to OpenReview.
 
-## Internal rebuild helpers
-The `scripts/run_sanitize_release_*.sh` commands are internal rebuild helpers. They are not the reviewer default path and may require original source artifacts that are not part of this double-blind submission artifact.
+## Expected Dataset Counts
 
-## Current verified status (full package)
 - Dataset count: `10`
 - Total rows: `81,041`
-- Split counts: `train=64,931`, `val=8,081`, `test=8,029`
-- Absolute-path leak checks: pass
-- Manifest/split consistency checks: pass
+- Split file counts: `train=64,645`, `val=8,132`, `test=8,264`
 
-From `reports/release_package_full_verification.json`:
-- `aggregate_digest_manifest_and_splits_sha256_of_file_sha256`:
-  `232e8443d9c694f8916595c895aa80685a2ccf4c7e511231ddd984430a79efe2`
-- `aggregate_digest_manifest_and_splits_sha256_raw_concat`:
-  `6918757946b51ef0eaa9ea1b4a7d191611c8a079e2e5465f1dfb55bf48bad5b0`
-
-## Important consistency fix applied
-In the source package, `splits/train|val|test.csv` file membership is not fully aligned with each row's `split` field.  
-For release packaging, split files are rebuilt from `track1_prefix_manifest.csv` using the row-level `split` label to guarantee:
-- split file membership matches manifest labels exactly.
-- global split totals match paper-reported `64,931/8,081/8,029`.
+The experiment scripts and verifier use `splits/{train,val,test}.csv` as the
+authoritative split files.
 
 ## Privacy policy
 - `prefix_log` and `prefix_log_path` are rewritten to package-relative paths under `logs/openroad/...`.
-- Referenced logs and reports are materialized inside `release_package_full/logs/openroad/` and `release_package_full/reports/openroad/`.
+- In the compact example package, only a small `sky130hd_jpeg_encoder` log/RPT
+  sample is materialized under `logs/openroad/` and `reports/openroad/`.
+- In the full log/report package, all CSV `logs/openroad/...` references are
+  materialized.
 - `history_csv` and `task_dir` are blanked.
 - Do not publish unsanitized artifacts containing personal absolute paths, private source paths, API keys, API endpoints, or response identifiers.

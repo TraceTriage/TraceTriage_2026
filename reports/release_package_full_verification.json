@@ -1,66 +1,67 @@
 {
-  "package_root": "release_package_full",
+  "package_root": "<PACKAGE_ROOT>",
   "dataset_count": 10,
+  "split_source": "split_files",
   "split_counts_from_manifest": {
-    "train": 64931,
-    "val": 8081,
-    "test": 8029
+    "train": 64645,
+    "val": 8132,
+    "test": 8264
   },
   "total_rows": 81041,
   "per_dataset_split_counts": {
     "asap7_aes_cipher_top": {
-      "train": 6749,
-      "val": 814,
-      "test": 863
+      "train": 6682,
+      "val": 885,
+      "test": 859
     },
     "asap7_gcd": {
-      "train": 7029,
-      "val": 862,
-      "test": 979
+      "train": 7058,
+      "val": 849,
+      "test": 963
     },
     "asap7_ibex_core": {
-      "train": 6610,
-      "val": 836,
-      "test": 833
+      "train": 6608,
+      "val": 810,
+      "test": 861
     },
     "asap7_jpeg_encoder": {
-      "train": 6124,
-      "val": 764,
-      "test": 735
+      "train": 6145,
+      "val": 684,
+      "test": 794
     },
     "asap7_picorv32": {
-      "train": 6650,
-      "val": 890,
-      "test": 788
+      "train": 6560,
+      "val": 936,
+      "test": 832
     },
     "sky130hd_aes_cipher_top": {
-      "train": 4978,
-      "val": 676,
-      "test": 576
+      "train": 5025,
+      "val": 608,
+      "test": 597
     },
     "sky130hd_gcd": {
-      "train": 5617,
-      "val": 587,
-      "test": 685
+      "train": 5478,
+      "val": 699,
+      "test": 712
     },
     "sky130hd_ibex_core": {
-      "train": 4931,
-      "val": 602,
-      "test": 594
+      "train": 4909,
+      "val": 620,
+      "test": 598
     },
     "sky130hd_jpeg_encoder": {
-      "train": 5765,
-      "val": 750,
-      "test": 752
+      "train": 5861,
+      "val": 663,
+      "test": 743
     },
     "sky130hd_picorv32": {
-      "train": 10478,
-      "val": 1300,
-      "test": 1224
+      "train": 10319,
+      "val": 1378,
+      "test": 1305
     }
   },
-  "aggregate_digest_manifest_and_splits_sha256_of_file_sha256": "232e8443d9c694f8916595c895aa80685a2ccf4c7e511231ddd984430a79efe2",
-  "aggregate_digest_manifest_and_splits_sha256_raw_concat": "6918757946b51ef0eaa9ea1b4a7d191611c8a079e2e5465f1dfb55bf48bad5b0",
+  "aggregate_digest_manifest_and_splits_sha256_of_file_sha256": "86a90f6996e83ada8375ded85c4bfc6e3cb99bfd490170da7a34fb5302791388",
+  "aggregate_digest_manifest_and_splits_sha256_raw_concat": "3d56b5606264585e1d572cfccb9712f9dcecb3bdf4f5679a27683c7eda7beae5",
   "issues_count": 0,
   "issues": []
 }

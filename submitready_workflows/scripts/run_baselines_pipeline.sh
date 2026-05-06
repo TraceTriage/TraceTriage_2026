@@ -12,7 +12,7 @@ if [ "${1:-}" = "--dry-run" ]; then
   shift
 fi
 
-PACKAGE_ROOT="${PACKAGE_ROOT:-$RC_ROOT/release_package_full}"
+PACKAGE_ROOT="${PACKAGE_ROOT:-$RC_ROOT}"
 TARGET_DATASET="${TARGET_DATASET:-asap7_gcd}"
 LABEL_FIELD="${LABEL_FIELD:-strict_success}"
 MAX_ROWS_PER_SPLIT="${MAX_ROWS_PER_SPLIT:-50}"

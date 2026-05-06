@@ -6,6 +6,7 @@ WF_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 RC_ROOT="$(cd "$WF_ROOT/.." && pwd)"
 ROOT_DEFAULT="$(cd "$SCRIPT_DIR/../../../../.." && pwd)"
 ROOT="${ROOT:-$RC_ROOT}"
+PACKAGE_ROOT="${PACKAGE_ROOT:-$RC_ROOT}"
 PY_BIN="${PY_BIN:-python3}"
 DRY_RUN=0
 
@@ -15,7 +16,7 @@ if [ "${1:-}" = "--dry-run" ]; then
 fi
 
 MODE="${MODE:-all}" # zeroshot|single|lodo|crossnode|all
-DATASET_GLOB="${DATASET_GLOB:-$RC_ROOT/release_package_full/data/*}"
+DATASET_GLOB="${DATASET_GLOB:-$PACKAGE_ROOT/data/*}"
 OUT_ROOT="${OUT_ROOT:-$WF_ROOT/runs/qwen}"
 EXPERIMENTS_DIR="${EXPERIMENTS_DIR:-$RC_ROOT/scripts/experiments}"
 LABEL_FIELD="${LABEL_FIELD:-strict_success}"

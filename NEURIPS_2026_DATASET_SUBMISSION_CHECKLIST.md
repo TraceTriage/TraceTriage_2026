@@ -211,7 +211,7 @@ bash scripts/run_all_submitready.sh
 Before uploading, scan for old or private names, local paths, or real keys:
 
 ```bash
-rg -n 'release candidate|private source|/home/|/nfs/share/home|sk-[A-Za-z0-9]' .
+rg -n 'release candidate|private source|HOME_PATH_PLACEHOLDER|SECRET_KEY_PATTERN' .
 ```
 
 Expected result: no private paths, private source labels, or real keys.

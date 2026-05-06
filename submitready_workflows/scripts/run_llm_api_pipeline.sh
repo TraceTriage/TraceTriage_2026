@@ -14,7 +14,8 @@ if [ "${1:-}" = "--dry-run" ]; then
   shift
 fi
 
-DATASET_GLOB="${DATASET_GLOB:-$RC_ROOT/release_package_full/data/*}"
+PACKAGE_ROOT="${PACKAGE_ROOT:-$RC_ROOT}"
+DATASET_GLOB="${DATASET_GLOB:-$PACKAGE_ROOT/data/sky130hd_jpeg_encoder}"
 OUT_ROOT="${OUT_ROOT:-$WF_ROOT/runs/llm_api}"
 SPLIT="${SPLIT:-test}"
 
@@ -24,7 +25,7 @@ PROVIDER_KEY="${PROVIDER_KEY:-${API_KEY:-}}" # must be set for real API runs
 API_BASE="${API_BASE:-}"            # optional
 PROMPT_STYLE="${PROMPT_STYLE:-strong}"
 LOG_STYLE="${LOG_STYLE:-enhanced}"
-MAX_SAMPLES="${MAX_SAMPLES:-0}"     # 0 means full split
+MAX_SAMPLES="${MAX_SAMPLES:-5}"     # 0 means full split; keep reviewer API examples small
 SEED="${SEED:-42}"
 LAMBDA_FALSE_STOP="${LAMBDA_FALSE_STOP:-1.0}"
 
@@ -72,6 +73,7 @@ for DS in $DATASET_GLOB; do
   run_cmd "$PY_BIN \"$API_SCRIPT\" \
     --track1-dir \"$TRACK1\" \
     --output-dir \"$OUT_DS\" \
+    --package-root \"$PACKAGE_ROOT\" \
     --split \"$SPLIT\" \
     --provider \"$PROVIDER\" \
     --model \"$MODEL\" \
