@@ -23,15 +23,13 @@ Primary metrics:
 
 These Qwen results use the corrected split CSV files for train, validation, and
 test. They no longer split validation examples out of the training CSV. The
-source result table is
-`draft/baseline_qwen/tables/all_results_mean_std.csv` in the working artifact
-archive.
+values below are aligned with the paper's main Qwen table for this submission.
 
 | Experiment | Model | Seeds | Accuracy | Fail recall | False-stop | Net saved | Headroom |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Single-dataset fine-tuning | Qwen2.5-0.5B-Instruct | 3 | 0.9938 +/- 0.0006 | 0.9811 +/- 0.0023 | 0.0005 +/- 0.0004 | 68.70 +/- 0.30 | 0.5849 +/- 0.0023 |
-| Leave-one-design-out fine-tuning | Qwen2.5-0.5B-Instruct | 3 | 0.9940 +/- 0.0004 | 0.9523 +/- 0.0528 | 0.0003 +/- 0.0006 | 68.87 +/- 0.04 | 0.5871 +/- 0.0005 |
-| Cross-node/LODO fine-tuning | Qwen2.5-0.5B-Instruct | 3 | 0.9938 +/- 0.0009 | 0.9520 +/- 0.0525 | 0.0004 +/- 0.0006 | 68.78 +/- 0.17 | 0.5854 +/- 0.0018 |
+| Single-dataset fine-tuning | Qwen2.5-0.5B-Instruct | 3 | 0.9940 +/- 0.0001 | 0.9805 +/- 0.0017 | 0.0002 +/- 0.0003 | 68.75 +/- 0.21 | 0.5867 +/- 0.0005 |
+| Leave-one-design-out fine-tuning | Qwen2.5-0.5B-Instruct | 3 | 0.9932 +/- 0.0019 | 0.9522 +/- 0.0527 | 0.0014 +/- 0.0023 | 68.82 +/- 0.11 | 0.5810 +/- 0.0100 |
+| Cross-node/LODO fine-tuning | Qwen2.5-0.5B-Instruct | 3 | 0.9902 +/- 0.0066 | 0.9458 +/- 0.0640 | 0.0003 +/- 0.0005 | 67.12 +/- 3.04 | 0.5740 +/- 0.0220 |
 | Cross-node baseline | XGBoost | 3 | 0.7142 +/- 0.0001 | 0.4992 +/- 0.0000 | 0.0003 +/- 0.0003 | 24.24 +/- 0.20 | 0.3960 +/- 0.0014 |
 | Cross-node baseline | HistGradientBoosting | 3 | 0.9922 +/- 0.0005 | 0.9496 +/- 0.0575 | 0.0027 +/- 0.0037 | 61.22 +/- 13.26 | 0.5768 +/- 0.0194 |
 | Cross-node baseline | Logistic regression | 3 | 0.8100 +/- 0.0001 | 0.3667 +/- 0.0002 | 0.0175 +/- 0.0005 | 20.40 +/- 0.01 | 0.1894 +/- 0.0013 |
@@ -48,6 +46,11 @@ artifacts.
 
 The following anonymized aggregate values summarize strong-prompt test runs over
 10 datasets:
+
+These are raw direct-prompt aggregate diagnostics, not the validation-thresholded
+FSR-constrained leaderboard metrics reported in the paper. The paper's hosted
+LLM table applies validation-only threshold selection, request-latency accounting,
+and the FSR risk cap.
 
 | Hosted model setting | Datasets | Accuracy | Fail recall | False-stop |
 | --- | ---: | ---: | ---: | ---: |

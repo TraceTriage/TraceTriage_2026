@@ -79,9 +79,9 @@ Verified status:
 ```text
 dataset_count = 10
 total_rows = 81041
-train = 64931
-val = 8081
-test = 8029
+train = 64645
+val = 8132
+test = 8264
 issues_count = 0
 ```
 
@@ -89,10 +89,10 @@ Verification digests:
 
 ```text
 aggregate_digest_manifest_and_splits_sha256_of_file_sha256 =
-232e8443d9c694f8916595c895aa80685a2ccf4c7e511231ddd984430a79efe2
+86a90f6996e83ada8375ded85c4bfc6e3cb99bfd490170da7a34fb5302791388
 
 aggregate_digest_manifest_and_splits_sha256_raw_concat =
-6918757946b51ef0eaa9ea1b4a7d191611c8a079e2e5465f1dfb55bf48bad5b0
+3d56b5606264585e1d572cfccb9712f9dcecb3bdf4f5679a27683c7eda7beae5
 ```
 
 ## Sanitized Logs And Reports
@@ -121,11 +121,10 @@ artifacts.
 
 ## Default Reviewer Workflow
 
-The default workflow verifies the full package and runs a small
-standard-library baseline smoke test. It does not require GPUs, model
-weights, external APIs, or private source directories.
+The default workflow verifies the selected package and runs a small standard-library baseline smoke test. For reviewers, we recommend using the compact sample package first; the same command works with the full package by changing PACKAGE_ROOT.
 
 ```bash
+export PACKAGE_ROOT=/path/to/TraceTriage_2026_light
 cd submitready_workflows
 bash scripts/run_all_submitready.sh
 ```
@@ -133,6 +132,7 @@ bash scripts/run_all_submitready.sh
 Dry run:
 
 ```bash
+export PACKAGE_ROOT=/path/to/TraceTriage_2026_light
 cd submitready_workflows
 bash scripts/run_all_submitready.sh --dry-run
 ```
@@ -153,10 +153,11 @@ enabled.
 From the package root:
 
 ```bash
+export PACKAGE_ROOT=/path/to/TraceTriage
 python3 scripts/verify_release_package.py \
-  --package-root release_package_full \
-  --write-report reports/release_package_full_verification.json \
-  --report-package-root release_package_full
+  --package-root "$PACKAGE_ROOT" \
+  --write-report reports/release_package_verification.json \
+  --report-package-root "$PACKAGE_ROOT"
 ```
 
 The verifier checks:
@@ -207,7 +208,7 @@ Useful environment variables:
 
 ```text
 BASELINE_MODE        stdlib_smoke, single_xgb, lodo_xgb, crossnode_xgb
-DATASET_GLOB         default: release_package_full/data/*
+DATASET_GLOB         default: "$PACKAGE_ROOT"/data/*
 LABEL_FIELD          default: strict_success
 SUPERVISED_MODEL     default: auto
 SOURCE_PLATFORM      default: asap7
@@ -255,7 +256,7 @@ Useful environment variables:
 ```text
 MODE                  zeroshot, single, lodo, crossnode, all
 MODEL_NAME            default: Qwen/Qwen2.5-0.5B-Instruct
-DATASET_GLOB          default: release_package_full/data/*
+DATASET_GLOB          default: "$PACKAGE_ROOT"/data/*
 LABEL_FIELD           default: strict_success
 MAX_LEN               default: 1536
 EPOCHS                default: 1.0
@@ -287,6 +288,8 @@ Run it through the wrapper:
 cd submitready_workflows
 RUN_LLM_API=1 PROVIDER_KEY="<provider_key>" MAX_SAMPLES=10 bash scripts/run_all_submitready.sh
 ```
+
+This step is optional and is not required for artifact verification.
 
 Useful environment variables:
 
@@ -369,6 +372,7 @@ only package-relative paths by default.
 For a minimal review:
 
 ```bash
+export PACKAGE_ROOT=/path/to/TraceTriage_2026_light
 cd submitready_workflows
 bash scripts/run_all_submitready.sh --dry-run
 bash scripts/run_all_submitready.sh
@@ -377,10 +381,11 @@ bash scripts/run_all_submitready.sh
 For data verification only:
 
 ```bash
+export PACKAGE_ROOT=/path/to/TraceTriage_2026_light
 python3 scripts/verify_release_package.py \
-  --package-root release_package_full \
-  --write-report reports/release_package_full_verification.json \
-  --report-package-root release_package_full
+  --package-root "$PACKAGE_ROOT" \
+  --write-report reports/release_package_verification.json \
+  --report-package-root "$PACKAGE_ROOT"
 ```
 
 For optional full baselines:
@@ -405,6 +410,8 @@ For optional API:
 cd submitready_workflows
 RUN_LLM_API=1 PROVIDER_KEY="<provider_key>" MAX_SAMPLES=10 bash scripts/run_all_submitready.sh
 ```
+
+This step is optional and is not required for artifact verification.
 
 ## Current Packaging Notes
 

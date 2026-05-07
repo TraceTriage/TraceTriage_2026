@@ -1,32 +1,50 @@
 # TraceTriage Code Submission
 
-This repository contains the reviewer-facing code for the TraceTriage dataset
-artifact. Dataset payloads are distributed separately and are selected with
-`PACKAGE_ROOT=/path/to/TraceTriage` or `PACKAGE_ROOT=/path/to/TraceTriage_2026_light`.
+This repository contains reviewer-facing code for verifying the TraceTriage
+dataset artifact and reproducing smoke-test baselines. Dataset payloads are
+distributed separately and are selected with `PACKAGE_ROOT`.
 
+## Quick Start
 
-## Recommended Kaggle Layout and OpenReview URLs
+1. Download the reviewer sample package.
+2. Set `PACKAGE_ROOT` to the restored package directory.
+3. Run:
+
+```bash
+export PACKAGE_ROOT=/path/to/TraceTriage_2026_light
+cd submitready_workflows
+bash scripts/run_all_submitready.sh
+```
+
+The default reviewer path uses only the Python standard library and verifies
+dataset consistency, privacy sanitization, and split counts. Optional XGB,
+Qwen, and LLM API experiments are listed below and are not required for the
+default smoke workflow.
+
+## Dataset URLs
 
 For a Kaggle-based submission, host the complete dataset and the reviewer sample
 as two Kaggle datasets or as clearly separated folders on Kaggle:
 
 ```text
-TraceTriage full dataset        -> OpenReview Dataset URL
-TraceTriage reviewer sample     -> OpenReview Dataset Large URL
-TraceTriage code repository     -> OpenReview Code URL
-```
-
-Current hosted dataset URLs:
-
-```text
-Dataset URL:
+Full dataset URL:
 https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-full
 
-Dataset Large URL:
+Reviewer sample URL:
 https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-light
 ```
 
-The full dataset should restore to a directory with this structure:
+OpenReview field mapping:
+
+```text
+OpenReview Dataset URL: full TraceTriage dataset.
+OpenReview Dataset Large URL / reviewer sample URL: compact reviewer sample
+package, provided for inspection and smoke tests because the full dataset is
+large.
+OpenReview Code URL: this code repository.
+```
+
+The full dataset restores to a directory with this structure:
 
 ```text
 TraceTriage/
@@ -37,7 +55,7 @@ TraceTriage/
   FULL_LOG_REPORT_PACKAGE_README.md
 ```
 
-The reviewer sample should restore to:
+The reviewer sample restores to:
 
 ```text
 TraceTriage_2026_light/
@@ -50,12 +68,12 @@ TraceTriage_2026_light/
   SANITIZED_EQUIVALENCE_README.md
 ```
 
-If Kaggle flattens the files into a different local directory name, that is OK:
-set `PACKAGE_ROOT` to the directory that directly contains `data/`. For the full
-dataset, use `REQUIRE_MATERIALIZED_LOGS=1` to verify that every CSV log reference
-resolves to a file under `logs/openroad/`. Do not use that option for the
-reviewer sample, because it intentionally materializes only a small log/RPT
-subset.
+If the hosting platform restores the package under a different local directory
+name, set `PACKAGE_ROOT` to the directory that directly contains `data/`. For
+the full dataset, use `REQUIRE_MATERIALIZED_LOGS=1` to verify that every CSV log
+reference resolves to a file under `logs/openroad/`. The reviewer sample
+intentionally materializes only a small log/RPT subset, so it is validated
+without `REQUIRE_MATERIALIZED_LOGS=1`.
 
 ## Dataset Packages
 
@@ -65,8 +83,8 @@ Two dataset packages are supported:
   OpenReview `Dataset URL`.
 - Compact reviewer sample: complete sanitized CSV data for all 10 datasets and
   all train/val/test rows, plus a small `sky130hd_jpeg_encoder` log/RPT sample
-  for log-aware LLM API demonstration. Use this as the OpenReview
-  `Dataset Large URL` sample for datasets larger than 4GB.
+  for log-aware LLM API demonstration. Use this as the reviewer sample URL in
+  the OpenReview dataset fields.
 
 The compact package keeps all 81,041 prefix rows and all splits. It does not
 subsample the CSV data. It only omits most raw logs/reports to stay small; the
@@ -111,8 +129,9 @@ export PACKAGE_ROOT=/path/to/TraceTriage
 
 For a Kaggle submission with separate full and sample pages, use the full
 package page as `Dataset URL` and the compact sample page as
-`Dataset Large URL`. Both pages should mention the other URL and explain that
-the sample is derived from the full package for reviewer inspection.
+`Dataset Large URL` / reviewer sample URL. The full and sample dataset pages
+cross-reference each other and document that the sample is derived from the
+full package for reviewer inspection.
 
 ## Reviewer-Safe Commands
 
@@ -141,7 +160,7 @@ Verify only:
 ```bash
 python3 scripts/verify_release_package.py \
   --package-root "$PACKAGE_ROOT" \
-  --write-report reports/release_package_full_verification.json \
+  --write-report reports/release_package_verification.json \
   --report-package-root "$PACKAGE_ROOT"
 ```
 
@@ -167,7 +186,8 @@ RUN_QWEN=1 MODE=zeroshot bash scripts/run_all_submitready.sh
 ```
 
 Run the log-aware LLM API example on the compact `sky130hd_jpeg_encoder` log
-sample. This calls an external provider and defaults to `MAX_SAMPLES=5`.
+sample. This optional step is not required for artifact verification; it calls
+an external provider and defaults to `MAX_SAMPLES=5`.
 
 ```bash
 cd submitready_workflows
@@ -199,19 +219,24 @@ Qwen experiments require `torch`, `transformers`, `datasets`, `accelerate`, and
 Submission helper files are included for the NeurIPS 2026 Evaluations & Datasets dataset-hosting workflow:
 
 - `NEURIPS_2026_DATASET_SUBMISSION_CHECKLIST.md`: upload and OpenReview checklist.
-- `metadata/tracetriage_croissant_template.json`: Croissant metadata template with TODO fields for the final hosted URL, DOI, license, contact, and archive checksum.
-- `metadata/responsible_ai_metadata.md`: Responsible AI metadata draft to copy into the final validated Croissant file.
+- `metadata/tracetriage_2026_full_croissant.json`: Croissant metadata for the full dataset.
+- `metadata/tracetriage_2026_light_croissant.json`: Croissant metadata for the reviewer sample.
+- `metadata/responsible_ai_metadata.md`: Responsible AI metadata for the dataset release.
 
-The Croissant file in this local package is a template. After uploading the artifact to the chosen hosting platform, fill the real URL/license/contact fields and validate the final Croissant JSON before submitting it to OpenReview.
+The Croissant files are prepared for anonymous review and match the hosted
+dataset packages. A DOI is not required for anonymous review; if the hosting
+platform later assigns one, it can be added in the camera-ready metadata without
+changing the reviewed splits, labels, or checksums.
 
 ## Expected Dataset Counts
 
 - Dataset count: `10`
-- Total rows: `81,041`
+- Total prefix rows: `81,041`
 - Split file counts: `train=64,645`, `val=8,132`, `test=8,264`
 
 The experiment scripts and verifier use `splits/{train,val,test}.csv` as the
-authoritative split files.
+authoritative split files. These counts match the paper, the hosted dataset
+package, and the verifier report for this code submission.
 
 ## Privacy policy
 - `prefix_log` and `prefix_log_path` are rewritten to package-relative paths under `logs/openroad/...`.

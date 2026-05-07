@@ -1,7 +1,7 @@
-# TraceTriage Responsible AI Metadata Draft
+# TraceTriage Responsible AI Metadata
 
-This draft is intended to be copied into the Croissant Responsible AI fields
-required for NeurIPS 2026 Evaluations & Datasets submissions.
+This document records the Responsible AI fields included in the Croissant
+metadata for the TraceTriage NeurIPS 2026 Evaluations & Datasets submission.
 
 ## Data Limitations
 
@@ -114,14 +114,11 @@ present.
 ## Source Datasets
 
 TraceTriage is derived from OpenROAD-based flow runs over open benchmark
-designs and the packaged platform/design combinations. Add exact upstream
-design repositories, benchmark suites, or commit identifiers here before
-final submission if required by the final paper.
-
-Placeholder:
+designs and the packaged platform/design combinations. The packaged provenance
+is:
 
 ```text
-prov:wasDerivedFrom = TODO: upstream benchmark/design/tool references
+prov:wasDerivedFrom = OpenROAD-flow-scripts runs over ASAP7 and Sky130HD platform/design combinations packaged in TraceTriage, including aes_cipher_top, gcd, ibex_core, jpeg_encoder, and picorv32 benchmark designs.
 ```
 
 ## Provenance Activities

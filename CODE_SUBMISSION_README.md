@@ -13,7 +13,7 @@ in OpenReview. This code package contains:
 - local Qwen experiment scripts
 - API LLM experiment scripts
 - reviewer smoke-workflow wrappers
-- Croissant and Responsible AI metadata drafts
+- Croissant and Responsible AI metadata
 - submission and packaging documentation
 
 The code assumes that a hosted dataset artifact has been restored and selected
@@ -21,10 +21,10 @@ with `PACKAGE_ROOT=/path/to/TraceTriage` or `PACKAGE_ROOT=/path/to/TraceTriage_2
 repository root, the workflow can also run in-place without setting
 `PACKAGE_ROOT`.
 
-For Kaggle hosting with separate pages, use the full dataset page as
-OpenReview `Dataset URL` and the compact representative sample page as
-`Dataset Large URL`. The code works with either restored directory by changing
-only `PACKAGE_ROOT`.
+For Kaggle hosting with separate pages, use the full dataset page as OpenReview
+`Dataset URL` and the compact representative sample page as `Dataset Large URL`
+/ reviewer sample URL. The code works with either restored directory by
+changing only `PACKAGE_ROOT`.
 
 Current hosted dataset URLs:
 
@@ -32,7 +32,7 @@ Current hosted dataset URLs:
 Dataset URL:
 https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-full
 
-Dataset Large URL:
+Dataset Large URL / reviewer sample URL:
 https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-light
 ```
 
@@ -48,10 +48,10 @@ contains `data/`. The expected package roots are:
 ```
 
 For OpenReview, use the full Kaggle dataset page as `Dataset URL` and the
-representative sample Kaggle page as `Dataset Large URL`. The sample page should
-state that it was derived by selecting three `sky130hd_jpeg_encoder` OpenROAD
-runs and materializing their corresponding logs and reports while preserving the
-full CSV schema.
+representative sample Kaggle page as `Dataset Large URL` / reviewer sample URL.
+The sample page states that it was derived by selecting three
+`sky130hd_jpeg_encoder` OpenROAD runs and materializing their corresponding logs
+and reports while preserving the full CSV schema.
 
 ## Quick Commands
 
@@ -67,7 +67,7 @@ Verify a restored dataset package:
 ```bash
 python3 scripts/verify_release_package.py \
   --package-root <PACKAGE_ROOT> \
-  --write-report reports/release_package_full_verification.json \
+  --write-report reports/release_package_verification.json \
   --report-package-root <PACKAGE_ROOT>
 ```
 
@@ -78,9 +78,10 @@ cd submitready_workflows
 PACKAGE_ROOT=<PACKAGE_ROOT> bash scripts/run_all_submitready.sh
 ```
 
-For the compact reviewer sample, `RUN_LLM_API=1` runs a small log-aware API
-example on materialized `sky130hd_jpeg_encoder` logs. Baseline and Qwen
-experiments use structured CSV fields and do not require raw logs.
+For the compact reviewer sample, `RUN_LLM_API=1` optionally runs a small
+log-aware API example on materialized `sky130hd_jpeg_encoder` logs. This step
+is not required for artifact verification. Baseline and Qwen experiments use
+structured CSV fields and do not require raw logs.
 
 For the full log/report package, use the same code and set:
 
@@ -103,7 +104,7 @@ package; Qwen experiments require reviewer-provided base model weights/cache.
 Use the full Kaggle dataset page as `Dataset URL`:
 `https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-full`
 
-Use the representative sample page as `Dataset Large URL`:
+Use the representative sample page as `Dataset Large URL` / reviewer sample URL:
 `https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-light`
 
 Use the anonymous repository page for this code package as `Code URL`. If the

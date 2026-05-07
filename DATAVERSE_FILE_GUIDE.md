@@ -11,7 +11,7 @@ preserve the logical package structure.
 tracetriage_docs_scripts_metadata.tar.gz
 ```
 
-Contains the reviewer documentation, metadata drafts, verification script,
+Contains the reviewer documentation, metadata, verification script,
 experiment scripts, requirements, reports JSON, and workflow scripts.
 
 ```text
@@ -101,7 +101,7 @@ From the restored artifact root:
 ```bash
 python3 scripts/verify_release_package.py \
   --package-root release_package_full \
-  --write-report reports/release_package_full_verification.json \
+  --write-report reports/release_package_verification.json \
   --report-package-root release_package_full
 ```
 
@@ -110,8 +110,8 @@ Expected verified status:
 ```text
 dataset_count = 10
 total_rows = 81041
-train = 64931
-val = 8081
-test = 8029
+train = 64645
+val = 8132
+test = 8264
 issues_count = 0
 ```

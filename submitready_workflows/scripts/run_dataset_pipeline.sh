@@ -13,7 +13,7 @@ if [ "${1:-}" = "--dry-run" ]; then
 fi
 
 PACKAGE_ROOT="${PACKAGE_ROOT:-${OUT_PACKAGE:-$RC_ROOT}}"
-VERIFY_JSON="${VERIFY_JSON:-$RC_ROOT/reports/release_package_full_verification.json}"
+VERIFY_JSON="${VERIFY_JSON:-$RC_ROOT/reports/release_package_verification.json}"
 REQUIRE_MATERIALIZED_LOGS="${REQUIRE_MATERIALIZED_LOGS:-0}"
 
 run_cmd() {

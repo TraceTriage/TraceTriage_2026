@@ -42,9 +42,9 @@ Verified values:
 ```text
 dataset_count = 10
 total_rows = 81041
-train = 64931
-val = 8081
-test = 8029
+train = 64645
+val = 8132
+test = 8264
 issues_count = 0
 ```
 
@@ -75,26 +75,20 @@ NeurIPS 2026 requires dataset submissions to provide:
 5. Public availability by the camera-ready deadline if accepted.
 ```
 
-## Recommended Hosting Choice
+## Hosting Choice For This Submission
 
-Because this artifact is about 117G and has many files, recommended options
-are:
-
-```text
-Preferred: Hugging Face Dataset repository
-Alternative: Harvard Dataverse
-Alternative: Kaggle dataset
-```
-
-Reasons:
+Chosen hosting platform for this submission: Kaggle.
 
 ```text
-Hugging Face supports public datasets up to 300GB and generated Croissant metadata.
-Harvard Dataverse supports larger total datasets but has per-file constraints.
-Kaggle supports datasets up to 200GB, which is enough for this artifact.
+Full dataset URL: https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-full
+Reviewer sample URL: https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-light
 ```
 
-If using Hugging Face, upload as a dataset repository and include:
+Alternative packaging notes for Harvard Dataverse are retained below for
+archival/re-hosting. Hugging Face remains a feasible re-hosting option for a
+future public mirror, but it is not the selected anonymous-review hosting path.
+
+For the Kaggle-hosted artifact, include:
 
 ```text
 README.md
@@ -108,10 +102,10 @@ requirements.txt
 reports/release_package_full_verification.json
 ```
 
-If upload performance is poor because of many report files, package
-`release_package_full/reports/` into split archives while preserving a clear
-manifest. If doing so, update Croissant `distribution` and the README before
-submission.
+If re-hosting outside Kaggle and upload performance is poor because of many
+report files, package `release_package_full/reports/` into split archives while
+preserving a clear manifest. If doing so, update Croissant `distribution` and
+the README before submission.
 
 ## Harvard Dataverse Upload Helper
 
@@ -134,29 +128,30 @@ The upload script expects a draft Dataverse dataset and a local API token:
 
 ```bash
 export DATAVERSE_API_TOKEN="<token>"
-export DATASET_PID="doi:TODO"
+export DATASET_PID="<draft dataset persistent id, if available>"
 bash scripts/dataverse/upload_to_dataverse.sh
 ```
 
 Do not commit or upload your API token. Keep the Dataverse dataset as draft
 until checksums, metadata, Croissant, and reviewer access are confirmed.
 
-## Required Before OpenReview Submission
+## OpenReview Submission Values
 
-Fill these values after selecting the hosting platform:
+Use these reviewer-facing values for the current hosted packages:
 
 ```text
-DATASET_URL = TODO
-DATASET_DOI = TODO, if available
-LICENSE_URL = TODO
-CONTACT = TODO
-HOSTING_PLATFORM = TODO
+DATASET_URL = https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-full
+DATASET_LARGE_URL / REVIEWER_SAMPLE_URL = https://www.kaggle.com/datasets/tracetriage/tracetriage-2026-light
+DATASET_DOI = not required for anonymous review; add later if assigned
+LICENSE_URL = https://creativecommons.org/licenses/by-sa/4.0/
+HOSTING_PLATFORM = Kaggle
 ```
 
-Then update:
+The reviewer-facing metadata files are:
 
 ```text
-metadata/tracetriage_croissant_template.json
+metadata/tracetriage_2026_full_croissant.json
+metadata/tracetriage_2026_light_croissant.json
 metadata/responsible_ai_metadata.md
 README.md
 SUBMISSION_PACKAGE_GUIDE.md
@@ -165,8 +160,9 @@ SUBMISSION_PACKAGE_GUIDE.md
 ## Croissant Workflow
 
 1. Upload the dataset artifact to the chosen hosting platform.
-2. Download the platform-generated Croissant file if available.
-3. Merge or copy the Responsible AI fields from:
+2. Use the prepared full and light Croissant metadata files, or download the
+   platform-generated Croissant file if available.
+3. Confirm the Responsible AI fields from:
 
 ```text
 metadata/responsible_ai_metadata.md
@@ -174,20 +170,22 @@ metadata/responsible_ai_metadata.md
 
 4. Validate the final Croissant JSON using the NeurIPS-linked Croissant
    validator.
-5. Upload the validated Croissant file to OpenReview.
+5. Upload the validated Croissant metadata to OpenReview.
 6. Put the reviewer-accessible dataset URL in the OpenReview submission.
 
 ## Files Added For Submission Preparation
 
 ```text
-metadata/tracetriage_croissant_template.json
+metadata/tracetriage_2026_full_croissant.json
+metadata/tracetriage_2026_light_croissant.json
 metadata/responsible_ai_metadata.md
 NEURIPS_2026_DATASET_SUBMISSION_CHECKLIST.md
 ```
 
-The Croissant file in this package is a local template. It is not final until
-the real hosted dataset URL, license, DOI, and contact fields are filled and
-the file passes the Croissant validator.
+The Croissant files in this package are prepared for anonymous review and match
+the hosted full and light packages. If the hosting platform later assigns a DOI,
+add it in the camera-ready metadata without changing reviewed splits, labels, or
+checksums.
 
 ## Final Local Sanity Commands
 
@@ -196,7 +194,7 @@ From the artifact root:
 ```bash
 python3 scripts/verify_release_package.py \
   --package-root release_package_full \
-  --write-report reports/release_package_full_verification.json \
+  --write-report reports/release_package_verification.json \
   --report-package-root release_package_full
 ```
 

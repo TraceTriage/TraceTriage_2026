@@ -42,7 +42,7 @@ Set your API token in the shell, not in a file:
 
 ```bash
 export DATAVERSE_API_TOKEN="<token>"
-export DATASET_PID="doi:TODO"
+export DATASET_PID="<draft dataset persistent id, if available>"
 bash scripts/dataverse/upload_to_dataverse.sh
 ```
 
@@ -62,15 +62,17 @@ PUBLISH=1 bash scripts/dataverse/upload_to_dataverse.sh
 
 ## 4. Final NeurIPS metadata
 
-After upload, update:
+After upload, validate the reviewer-facing metadata:
 
 ```text
-metadata/tracetriage_croissant_template.json
+metadata/tracetriage_2026_full_croissant.json
+metadata/tracetriage_2026_light_croissant.json
 metadata/responsible_ai_metadata.md
 NEURIPS_2026_DATASET_SUBMISSION_CHECKLIST.md
 README.md
 ```
 
-Fill the final URL, DOI, license, contact, and archive checksums. Download or
-export Harvard Dataverse Croissant metadata, merge the Responsible AI fields,
-and validate the final Croissant JSON before uploading it to OpenReview.
+The prepared Croissant files already include the current hosted URLs and license
+metadata for anonymous review. Download or export Harvard Dataverse Croissant
+metadata if Dataverse is used instead of Kaggle, preserve the Responsible AI
+fields, and validate the final Croissant JSON before uploading it to OpenReview.
